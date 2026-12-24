@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin Overflow: a real block with post-quantum signatures</title>
+<meta name="description" content="Take a real Bitcoin block, swap the signatures for post-quantum ones and watch it spill over. A size estimate, not a proposal.">
+<meta property="og:title" content="Bitcoin Overflow">
+<meta property="og:description" content="Real Bitcoin block, post-quantum signatures, watch it spill over.">
+<meta property="og:image" content="https://beautyofhelin.github.io/bitcoin-overflow/docs/screenshot.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f1ebdd">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./src/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <p class="brand">Bitcoin Overflow</p>
+  <p class="tag">post-quantum sigs are chunky. here's how chunky.</p>
+</header>
+
+<main>
+  <noscript><p class="notice">This page needs JavaScript to read the block.</p></noscript>
+  <p id="sample" class="notice" hidden></p>
+
+  <section class="hero">
+    <p class="kicker" id="kicker">grabbing the latest block…</p>
+    <h1 aria-live="polite"><span id="big">–</span> <span id="unit">blocks</span></h1>
+    <p id="line" class="line">One moment. It's about 1.5 MB.</p>
+    <button id="swap" class="swap" type="button" disabled>swap in post-quantum sigs</button>
+  </section>
+
+  <section class="picker">
+    <fieldset id="schemes"><legend>pick a signature</legend></fieldset>
+  </section>
+
+  <figure class="stage">
+    <canvas id="stage" role="img" aria-label="Transactions of the block drawn as tiles"></canvas>
+    <figcaption>
+      <span class="key"><i class="ink"></i>bytes the block already has</span>
+      <span class="key"><i class="added"></i>extra from the new sigs</span>
+      <span class="key" id="ghostkey" hidden><i class="ghost"></i>worst stateful case</span>
+      <span id="probe" class="probe">each tile is one transaction. tap one.</span>
+    </figcaption>
+  </figure>
+
+  <section class="blockbar" aria-label="Choose a block">
+    <div class="steps">
+      <button type="button" id="older">← older</button>
+      <button type="button" id="latest">latest</button>
+      <button type="button" id="newer">newer →</button>
+    </div>
+    <form id="goto" novalidate>
+      <label for="height">block height</label>
+      <input id="height" inputmode="numeric" autocomplete="off" placeholder="981459">
+      <button type="submit">go</button>
+    </form>
+    <p id="status" class="status" role="status"></p>
+    <p id="facts" class="facts"></p>
+  </section>
+
+  <section class="compare">
+    <h2>same block, every option</h2>
+    <ul id="bars"></ul>
+    <label class="switch"><input type="checkbox" id="keep"> keep legacy signatures where they sit today</label>
+    <p class="small">Off by default: old-style (P2PKH) coins are assumed to have moved to a new output type, so their signatures get the cheaper witness rate, as in the proposals.</p>
+  </section>
+
+  <section class="real">
+    <h2>real talk</h2>
+    <p><strong>This is a size estimate.</strong> None of these signatures are active on Bitcoin. P-521 isn't even quantum-proof, it's just a bigger curve.</p>
+    <p>Left out: the script and Merkle proof a P2MR spend would also carry (at least 33 bytes more per input), key-type prefix bytes, hybrid double signatures, bigger outputs and signature-checking limits. Multisig and other script spends stay as they are. So for post-quantum options the real thing would likely be bigger.</p>
+    <p>Block count is just total weight ÷ 4,000,000. Real miners can't slice a transaction in half.</p>
+  </section>
+
+  <section class="math">
+    <h2>check my math</h2>
+    <table>
+      <caption id="countcap">inputs in this block</caption>
+      <tbody id="counts"></tbody>
+    </table>
+    <pre>block weight = 4 × (80 + tx count bytes) + Σ tx weight
+tx weight    = 4 × non-witness bytes + witness bytes   (BIP 141)
+
+swapped input = old signature + key out, new signature + key in
+  P2WPKH, nested P2WPKH   in the witness
+  Taproot key path        in the witness, key added
+  legacy P2PKH            moved to the witness, or
+                          kept in scriptSig at 4× (switch)
+blocks = block weight ÷ 4,000,000</pre>
+    <table class="sizes">
+      <caption>sizes used, in bytes</caption>
+      <thead><tr><th scope="col">scheme</th><th scope="col">signature</th><th scope="col">key</th><th scope="col">source</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">P-521 Schnorr</th><td>131</td><td>66</td><td><a href="https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789">Waystone</a>, <a href="https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835">Hashstone</a></td></tr>
+        <tr><th scope="row">SHRINCS stateful</th><td>548–4,615</td><td>48</td><td><a href="https://github.com/bitcoin/bips/pull/2407">BIP 363 (open PR)</a></td></tr>
+        <tr><th scope="row">SHRINCS stateless</th><td>5,777</td><td>48</td><td><a href="https://github.com/bitcoin/bips/pull/2407">BIP 363 (open PR)</a></td></tr>
+        <tr><th scope="row">Falcon-512</th><td>666</td><td>897</td><td><a href="https://falcon-sign.info/falcon.pdf">Falcon spec</a></td></tr>
+        <tr><th scope="row">ML-DSA-44</th><td>2,420</td><td>1,312</td><td><a href="https://doi.org/10.6028/NIST.FIPS.204">FIPS 204</a></td></tr>
+        <tr><th scope="row">SLH-DSA-SHA2-128s</th><td>7,856</td><td>32</td><td><a href="https://doi.org/10.6028/NIST.FIPS.205">FIPS 205</a></td></tr>
+      </tbody>
+    </table>
+    <p>A stateful SHRINCS signature can be as small as 548 bytes, but it depends on how the wallet set up the key and how often it has signed. A wallet that loses count uses the 5,777-byte fallback.</p>
+    <p>Where the proposals stand (24 Dec 2026): <a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">BIP 360</a> (P2MR output) is a draft. BIP 363 (SHRINCS) is an open pull request. Waystone and Hashstone are competing proposals. Falcon and the two NIST schemes are here for comparison.</p>
+    <p id="source"></p>
+  </section>
+</main>
+
+<footer>
+  <p><a id="mempool" href="https://mempool.space">this block on mempool.space</a></p>
+  <p>data: mempool.space, backup blockstream.info · no keys, no trackers · <a href="mailto:beautyofhelin@gmail.com">beautyofhelin@gmail.com</a></p>
+</footer>
+</body>
+</html>
