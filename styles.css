@@ -95,7 +95,8 @@ footer { margin-top: 36px; padding: 14px 0 30px; border-top: 3px solid var(--lin
   h1 { font-size: 128px; }
   .picker { align-self: start; }
   h1.range { font-size: 100px; }
-  .stage { position: sticky; top: 12px; align-self: start; margin-top: 18px; }
+  .stage { align-self: start; margin-top: 18px; }
+  .play .stage { position: sticky; top: 12px; }
   canvas { height: calc(100vh - 150px); min-height: 440px; max-height: 820px; }
   .line { min-height: 4.5em; }
 }
