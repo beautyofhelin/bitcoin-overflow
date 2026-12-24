@@ -17,15 +17,15 @@ a { color: inherit; text-decoration-color: var(--added); text-decoration-thickne
 .brand { margin: 0; font: 900 30px/1 Display, Impact, sans-serif; text-transform: uppercase; letter-spacing: .01em; }
 .tag { margin: 0; color: var(--soft); font: 400 13px PlexMono, monospace; }
 
-main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'note' 'hero' 'stage' 'picker' 'bar' 'compare' 'real' 'math'; }
+/* The drawing sticks while you scroll, but only inside .play, so it can never sit on the text below. */
+.play { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'note' 'hero' 'stage' 'picker' 'bar' 'compare'; }
 .notice { grid-area: note; margin: 12px 0 0; padding: 10px 12px; border: 2px solid var(--added); font: 600 13px/1.45 PlexMono, monospace; overflow-wrap: anywhere; }
 .hero { grid-area: hero; padding-top: 16px; }
 .picker { grid-area: picker; }
 .stage { grid-area: stage; margin: 14px 0 0; min-width: 0; }
 .blockbar { grid-area: bar; }
 .compare { grid-area: compare; }
-.real { grid-area: real; }
-.math { grid-area: math; min-width: 0; }
+.math { min-width: 0; }
 
 .kicker { margin: 0; font: 600 14px PlexMono, monospace; }
 h1 { margin: 6px 0 4px; font: 900 clamp(64px, 19vw, 132px)/.88 Display, Impact, sans-serif; font-variant-numeric: tabular-nums; }
@@ -91,7 +91,7 @@ pre { font: 400 12px/1.6 PlexMono, monospace; overflow-x: auto; border: 2px soli
 footer { margin-top: 36px; padding: 14px 0 30px; border-top: 3px solid var(--line); font: 400 13px PlexMono, monospace; overflow-wrap: anywhere; }
 
 @media (min-width: 900px) {
-  main { grid-template-columns: 440px minmax(0, 1fr); column-gap: 44px; grid-template-rows: auto; grid-template-areas: 'note note' 'hero stage' 'picker stage' 'bar stage' 'compare stage' 'real real' 'math math'; }
+  .play { grid-template-columns: 440px minmax(0, 1fr); column-gap: 44px; grid-template-rows: auto; grid-template-areas: 'note note' 'hero stage' 'picker stage' 'bar stage' 'compare stage'; }
   h1 { font-size: 128px; }
   .picker { align-self: start; }
   h1.range { font-size: 100px; }
